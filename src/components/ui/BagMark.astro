@@ -1,0 +1,17 @@
+---
+/** The bag from logo-a-bag.svg without its green background, for green areas. */
+import logo from '../../../public/brand/logo-a-bag.svg?raw';
+
+interface Props {
+  class?: string;
+  /** Leaves out the letter, so something else can sit on the bag */
+  plain?: boolean;
+}
+const { class: className, plain = false } = Astro.props;
+
+const shapes = [...logo.matchAll(/<(?:path|circle)[^>]*\/>/g)].map(([shape]) => shape);
+const [, handle, bag, letter, dot] = shapes;
+const markup = plain ? [handle, bag] : [handle, bag, letter, dot];
+---
+
+<svg viewBox="270 210 540 640" class={className} aria-hidden="true" focusable="false" set:html={markup.join('')} />

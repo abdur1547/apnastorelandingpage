@@ -1,0 +1,19 @@
+---
+import type { Heading } from '../../data/content';
+
+interface Props {
+  heading: Heading;
+  class?: string;
+}
+const { heading, class: className } = Astro.props;
+---
+
+<h2
+  lang={heading.urdu ? 'ur-Latn' : undefined}
+  class:list={[
+    'max-w-3xl text-[1.75rem] leading-[1.15] font-extrabold tracking-tight md:text-[2.75rem]',
+    className ?? 'text-green',
+  ]}
+>
+  {heading.text}
+</h2>

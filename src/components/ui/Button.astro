@@ -1,0 +1,35 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  variant?: 'saffron' | 'whatsapp' | 'green' | 'outline';
+  size?: 'md' | 'lg';
+}
+
+const { variant = 'saffron', size = 'md', href, class: className, ...rest } = Astro.props;
+
+const variants = {
+  saffron: 'bg-saffron text-ink hover:bg-saffron/90',
+  whatsapp: 'bg-whatsapp text-ink hover:bg-whatsapp/90',
+  green: 'bg-green text-cream hover:bg-green/90',
+  outline: 'border-2 border-current hover:bg-current/10',
+};
+const sizes = {
+  md: 'min-h-11 px-5 py-2.5 text-[0.9375rem]',
+  lg: 'min-h-14 px-5 py-3.5 text-base sm:px-7',
+};
+// WhatsApp and other sites open in a new tab.
+const external = href?.toString().startsWith('http') ? { target: '_blank', rel: 'noopener' } : {};
+---
+
+<a
+  href={href}
+  class:list={[
+    'inline-flex items-center justify-center gap-2.5 rounded-full text-center leading-tight font-semibold transition active:scale-[0.98]',
+    variants[variant],
+    sizes[size],
+    className,
+  ]}
+  {...external}
+  {...rest}
+><slot /></a>

@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-green: #0e5e4e;
+  --color-saffron: #f6a623;
+  --color-cream: #fff6e9;
+  --color-ink: #13231f;
+  --color-mint: #dcefe8;
+  --color-whatsapp: #25d366;
+
+  --font-sans: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  --font-display: 'Poppins', 'Poppins Fallback', system-ui, sans-serif;
+
+  --radius-card: 1rem;
+
+  --shadow-*: initial;
+  --shadow-soft: 0 1px 2px rgb(19 35 31 / 0.05), 0 8px 24px rgb(19 35 31 / 0.07);
+  --shadow-lift: 0 2px 4px rgb(19 35 31 / 0.06), 0 18px 48px rgb(19 35 31 / 0.16);
+}
+
+/* System fonts scaled to the size of the web fonts: no jump when those arrive. */
+@font-face {
+  font-family: 'Poppins Fallback';
+  src: local('Arial Bold'), local('Arial');
+  font-weight: 600 800;
+  size-adjust: 112.16%;
+  ascent-override: 93.62%;
+  descent-override: 31.21%;
+  line-gap-override: 8.92%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  html {
+    --ring: var(--color-green);
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+  p {
+    @apply text-pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  summary {
+    @apply cursor-pointer list-none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  button,
+  label:has([type='radio'], [type='checkbox']),
+  [type='radio'],
+  [type='checkbox'],
+  select {
+    cursor: pointer;
+  }
+  label:has(:disabled),
+  :disabled {
+    cursor: not-allowed;
+  }
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* Focus rings need another colour on dark areas. */
+@utility on-green {
+  --ring: var(--color-saffron);
+}
+@utility on-light {
+  --ring: var(--color-green);
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 md:px-8;
+}
+
+/* Things that only work with JavaScript. The "js" class is set in Base.astro. */
+html:not(.js) .js-only {
+  display: none;
+}

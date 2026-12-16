@@ -1,0 +1,23 @@
+---
+import { currentPrice, introActive, packages } from '../data/packages';
+import { site } from '../data/site';
+import { formatPKR } from '../lib/format';
+
+const offer = packages.find((pkg) => pkg.introPrice);
+---
+
+{
+  introActive && offer && (
+    <aside aria-label="Intro offer" class="on-light bg-saffron text-ink">
+      <p class="container-page py-2 text-center text-[0.8125rem] leading-snug md:text-sm">
+        Intro offer: {offer.name} package {formatPKR(currentPrice(offer))} for our first {site.introSpotsTotal} clients.{' '}
+        <strong class="whitespace-nowrap">
+          {site.introSpotsLeft} of {site.introSpotsTotal} spots left.
+        </strong>{' '}
+        <a href="#pricing" class="inline-block py-0.5 font-bold whitespace-nowrap underline decoration-2 underline-offset-2">
+          Claim yours
+        </a>
+      </p>
+    </aside>
+  )
+}

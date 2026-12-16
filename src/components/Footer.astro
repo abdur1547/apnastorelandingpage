@@ -1,0 +1,26 @@
+---
+import { footerText, nav } from '../data/content';
+---
+
+<footer class="on-green bg-green text-cream">
+  <div class="container-page grid gap-8 pt-14 pb-28 md:grid-cols-[1fr_auto] md:pb-14">
+    <div>
+      <img src="/brand/wordmark-white.svg" alt="ApnaStore" width="214" height="48" loading="lazy" class="h-12 w-auto" />
+      <p class="mt-5">{footerText}</p>
+    </div>
+    <nav aria-label="Footer" class="md:pr-20">
+      <ul class="flex flex-wrap gap-x-6">
+        {
+          [...nav, { label: 'Contact', href: '#contact' }].map(({ label, href }) => (
+            <li>
+              <a href={href} class="inline-block py-2.5 font-medium underline-offset-4 hover:underline">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p class="text-sm text-cream/85">© 2026 ApnaStore</p>
+  </div>
+</footer>
