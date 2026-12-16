@@ -1,46 +1,55 @@
-# Astro Starter Kit: Basics
+# ApnaStore landing page
+
+A static Astro site: one page, no server, no cookies and no tracking.
+
+## Run it
+
+Needs Node 22.23.4 or newer.
 
 ```sh
-yarn create astro@latest -- --template basics
+yarn install
+yarn dev           # http://localhost:4321
+yarn build         # writes the site to dist/
+yarn preview       # shows the built site
+yarn check:types   # finds type errors
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Before you go live
 
-## 🚀 Project Structure
+- [ ] `src/data/site.ts`: your real `whatsappNumber` (digits only, like `923001234567`) and `email`. No WhatsApp button works until this is done.
+- [ ] `src/data/site.ts`: check `url`. It is used for Google and for link previews.
+- [ ] `src/data/themes.ts`: the real `demoUrl` of every design.
+- [ ] Put real product photos in the demo stores, then run `yarn screenshots`. The current pictures show random placeholder photos.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Where to edit
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+| What | File |
+| --- | --- |
+| WhatsApp number, email, Instagram, hours | `src/data/site.ts` |
+| Intro offer spots left | `introSpotsLeft` in `src/data/site.ts`. `0` removes the top bar and the intro price |
+| Mentions of orders being saved in the Google Sheet | `ordersInSheet` in `src/data/site.ts`. `false` hides them all, `true` brings them back |
+| Package prices, features, delivery days, comparison table | `src/data/packages.ts` |
+| Add-on and Care Plan prices, domain cost | `src/data/addons.ts` |
+| Designs and demo links | `src/data/themes.ts` |
+| Questions and answers | `src/data/faq.ts` |
+| The 6 steps and the guarantee | `src/data/process.ts` |
+| Every other heading and text | `src/data/content.ts` |
+| Brand colours and fonts | `@theme` in `src/styles/global.css` |
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+A price is written once. The cards, table, calculator, FAQ and Google data all read it from there.
 
-## 🧞 Commands
+Demo stores and their screenshots: [docs/DEMOS.md](docs/DEMOS.md).
+Changed the logo? `yarn brand` makes the favicons and the sharing image again.
 
-All commands are run from the root of the project, from a terminal:
+## Deploy on Cloudflare Pages
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `yarn install`             | Installs dependencies                            |
-| `yarn dev`             | Starts local dev server at `localhost:4321`      |
-| `yarn build`           | Build your production site to `./dist/`          |
-| `yarn preview`         | Preview your build locally, before deploying     |
-| `yarn astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `yarn astro -- --help` | Get help using the Astro CLI                     |
+Connect the Git repository in Cloudflare and use these settings:
 
-## 👀 Want to learn more?
+| Setting | Value |
+| --- | --- |
+| Build command | `yarn build` |
+| Build output directory | `dist` |
+| Environment variable | `NODE_VERSION` = `22.23.4` |
+| Environment variable | `YARN_VERSION` = `1.22.22` |
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Every push to `main` publishes the site.
