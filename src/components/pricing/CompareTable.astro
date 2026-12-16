@@ -1,0 +1,60 @@
+---
+import { Icon } from 'astro-icon/components';
+import { compareNote, compareRows, packages } from '../../data/packages';
+import DefLink from '../ui/DefLink.astro';
+---
+
+<details class="group on-light rounded-card bg-white shadow-soft">
+  <summary class="flex min-h-16 items-center justify-between gap-4 rounded-card px-6 py-4 font-display text-xl font-bold text-green md:px-8">
+    Compare everything
+    <Icon name="lucide:chevron-down" class="size-6 transition-transform group-open:rotate-180" />
+  </summary>
+  <div
+    role="region"
+    aria-label="Package comparison, scrolls sideways"
+    tabindex="0"
+    class="relative overflow-x-auto border-t border-mint -outline-offset-3"
+  >
+    <table class="w-full min-w-[46rem] table-fixed border-collapse text-left text-[0.9375rem]">
+      <caption class="sr-only">What each ApnaStore package includes</caption>
+      <colgroup>
+        <col class="w-36 md:w-64" />
+        <col span="3" />
+      </colgroup>
+      <thead>
+        <tr class="font-display text-green">
+          <th scope="col" class="sticky left-0 z-10 bg-white py-4 pr-3 pl-5 md:pl-8"><span class="sr-only">Item</span></th>
+          {packages.map(({ name }) => <th scope="col" class="px-4 py-4 text-lg font-bold">{name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          compareRows.map(({ label, defined, value }) => (
+            <tr class="group/row bg-white align-top odd:bg-mint">
+              <th scope="row" class="sticky left-0 z-10 bg-white py-3.5 pr-3 pl-5 font-semibold group-odd/row:bg-mint md:pl-8">
+                {label}
+                {defined && <DefLink term={label} />}
+              </th>
+              {packages.map((pkg) => {
+                const cell = value(pkg);
+                return (
+                  <td class="px-4 py-3.5">
+                    {typeof cell === 'string' ? (
+                      cell
+                    ) : (
+                      <>
+                        <Icon name={cell ? 'lucide:check' : 'lucide:x'} class:list={['size-5', cell ? 'text-green' : 'text-ink/60']} />
+                        <span class="sr-only">{cell ? 'Yes' : 'No'}</span>
+                      </>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="border-t border-mint px-5 py-5 font-medium md:px-8">{compareNote}</p>
+</details>

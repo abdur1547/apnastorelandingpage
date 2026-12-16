@@ -1,0 +1,197 @@
+---
+import { Icon } from 'astro-icon/components';
+import { visibleAddons } from '../../data/addons';
+import { pricingSection } from '../../data/content';
+import { currentPrice, packages } from '../../data/packages';
+import { formatPKR } from '../../lib/format';
+import { waLink } from '../../lib/whatsapp';
+
+const selected = packages.find((pkg) => pkg.popular) ?? packages[0];
+const stepButton =
+  'grid size-11 place-items-center rounded-full bg-mint text-green transition hover:bg-green hover:text-cream aria-disabled:pointer-events-none aria-disabled:opacity-45';
+---
+
+<form data-calculator class="js-only on-light grid overflow-hidden rounded-card bg-white shadow-soft lg:grid-cols-[1.5fr_1fr]">
+  <div class="p-6 md:p-8">
+    <h3 class="text-2xl font-bold text-green">{pricingSection.calculatorTitle}</h3>
+
+    <fieldset class="mt-5">
+      <legend class="mb-2.5 font-medium">Package</legend>
+      <div class="flex rounded-full bg-mint p-1">
+        {
+          packages.map((pkg) => (
+            <label class="relative flex-1">
+              <input
+                type="radio"
+                name="package"
+                value={pkg.id}
+                checked={pkg.id === selected.id}
+                data-name={pkg.name}
+                data-price={currentPrice(pkg)}
+                data-domain-included={pkg.domainIncluded}
+                class="peer absolute inset-0 size-full opacity-0"
+              />
+              <span class="grid min-h-11 place-items-center rounded-full px-2 font-semibold transition-colors peer-not-checked:peer-hover:bg-green/10 peer-checked:bg-green peer-checked:text-cream peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green">
+                {pkg.name}
+              </span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="mt-6">
+      <legend class="font-medium">Add-ons</legend>
+      <ul class="mt-1 divide-y divide-mint">
+        {
+          visibleAddons.map((addon) => (
+            <li
+              data-addon={addon.id}
+              data-name={addon.name}
+              data-price={addon.price}
+              data-unit={addon.unit}
+              data-billing={addon.billing}
+              data-max={addon.maxQuantity}
+              data-domain-addon={addon.freeWithDomainPackages}
+              class="flex min-h-17 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5"
+            >
+              <label class="flex grow items-center gap-3.5 py-1">
+                <input type="checkbox" class="size-5.5 shrink-0 accent-green" />
+                <span>
+                  <span class="block leading-snug font-medium">{addon.name}</span>
+                  <span data-price-label class="text-sm text-ink/75">
+                    {formatPKR(addon.price)} {addon.unit}
+                  </span>
+                </span>
+              </label>
+              {addon.maxQuantity && (
+                <div data-stepper hidden role="group" aria-label={`Quantity: ${addon.name}`} class="ml-auto flex items-center gap-1">
+                  <button type="button" data-step="-1" aria-label={`Less: ${addon.name}`} class={stepButton}>
+                    <Icon name="lucide:minus" class="size-5" />
+                  </button>
+                  <output data-quantity class="w-9 text-center font-semibold tabular-nums">1</output>
+                  <button type="button" data-step="1" aria-label={`More: ${addon.name}`} class={stepButton}>
+                    <Icon name="lucide:plus" class="size-5" />
+                  </button>
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </fieldset>
+  </div>
+
+  <div class="on-green flex flex-col bg-green p-6 text-cream md:p-8">
+    <p class="font-medium">One-time total</p>
+    <output data-total class="mt-1 block font-display text-4xl font-extrabold text-saffron tabular-nums">
+      {formatPKR(currentPrice(selected))}
+    </output>
+    <div data-yearly hidden class="mt-5">
+      <p class="font-medium">Care Plan</p>
+      <p data-yearly-total class="text-lg font-semibold"></p>
+    </div>
+    <p class="mt-5 font-medium">Yearly running cost</p>
+    <p class="mt-1 mb-8 text-[0.9375rem] leading-relaxed">{pricingSection.runningCost}</p>
+    <a
+      data-quote
+      href={waLink(`I want the ${selected.name} package`)}
+      target="_blank"
+      rel="noopener"
+      class="mt-auto inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-whatsapp px-5 text-center leading-tight font-semibold text-ink transition hover:bg-whatsapp/90"
+    >
+      <Icon name="whatsapp" class="size-5 shrink-0" />
+      Send this quote on WhatsApp
+    </a>
+  </div>
+</form>
+
+<script>
+  import { formatPKR } from '../../lib/format';
+  import { waLink } from '../../lib/whatsapp';
+
+  const form = document.querySelector<HTMLFormElement>('[data-calculator]')!;
+  const rows = [...form.querySelectorAll<HTMLElement>('[data-addon]')];
+  const total = form.querySelector<HTMLOutputElement>('[data-total]')!;
+  const yearly = form.querySelector<HTMLElement>('[data-yearly]')!;
+  const yearlyTotal = form.querySelector('[data-yearly-total]')!;
+  const quote = form.querySelector<HTMLAnchorElement>('[data-quote]')!;
+
+  // Screen readers announce outputs: only touch them when the text changes.
+  const setText = (element: Element, text: string) => {
+    if (element.textContent !== text) element.textContent = text;
+  };
+
+  function update() {
+    const pkg = form.querySelector<HTMLInputElement>('[name="package"]:checked')!.dataset;
+    const lines = [`- ${pkg.name} package: ${formatPKR(Number(pkg.price))}`];
+    let once = Number(pkg.price);
+    let perYear = 0;
+
+    for (const row of rows) {
+      const { name, unit, billing, domainAddon } = row.dataset;
+      const price = Number(row.dataset.price);
+      const checkbox = row.querySelector('input')!;
+
+      if (domainAddon !== undefined) {
+        const included = pkg.domainIncluded === 'true';
+        checkbox.disabled = included;
+        if (included) checkbox.checked = false;
+        setText(
+          row.querySelector('[data-price-label]')!,
+          included ? `Free with ${pkg.name}` : `${formatPKR(price)} ${unit}`,
+        );
+      }
+
+      const stepper = row.querySelector<HTMLElement>('[data-stepper]');
+      if (stepper) stepper.hidden = !checkbox.checked;
+      if (!checkbox.checked) continue;
+
+      const quantity = Number(row.querySelector('[data-quantity]')?.textContent ?? 1);
+      const cost = price * quantity;
+      if (billing === 'yearly') {
+        perYear += cost;
+        lines.push(`- ${name}: ${formatPKR(cost)} a year`);
+      } else {
+        once += cost;
+        lines.push(`- ${name}${stepper ? ` x ${quantity} (${formatPKR(price)} ${unit})` : ''}: ${formatPKR(cost)}`);
+      }
+    }
+
+    setText(total, formatPKR(once));
+    yearly.hidden = perYear === 0;
+    setText(yearlyTotal, `${formatPKR(perYear)} a year`);
+
+    const message = [
+      'Assalam o Alaikum, I want this ApnaStore quote:',
+      ...lines,
+      `One-time total: ${formatPKR(once)}`,
+      ...(perYear ? [`Yearly: ${formatPKR(perYear)}`] : []),
+    ].join('\n');
+    quote.href = waLink(message.replaceAll(' ', ' '));
+  }
+
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-step]');
+    if (!button) return;
+    const row = button.closest<HTMLElement>('[data-addon]')!;
+    const output = row.querySelector('[data-quantity]')!;
+    const max = Number(row.dataset.max);
+    const quantity = Math.min(max, Math.max(1, Number(output.textContent) + Number(button.dataset.step)));
+    setText(output, String(quantity));
+    setLimits(row, quantity, max);
+    update();
+  });
+
+  function setLimits(row: HTMLElement, quantity: number, max: number) {
+    row.querySelector('[data-step="-1"]')!.setAttribute('aria-disabled', String(quantity <= 1));
+    row.querySelector('[data-step="1"]')!.setAttribute('aria-disabled', String(quantity >= max));
+  }
+
+  for (const row of rows) if (row.dataset.max) setLimits(row, 1, Number(row.dataset.max));
+  // Browsers may restore ticked boxes after "back".
+  window.addEventListener('pageshow', update);
+  update();
+</script>

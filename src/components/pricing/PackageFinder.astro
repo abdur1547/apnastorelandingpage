@@ -1,0 +1,97 @@
+---
+import { pricingSection } from '../../data/content';
+
+const yesNo = [
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
+];
+const questions = [
+  {
+    name: 'products',
+    label: 'How many products do you have?',
+    options: [
+      { value: 'small', label: 'Up to 15' },
+      { value: 'medium', label: '15 to 50' },
+      { value: 'large', label: '50+' },
+    ],
+  },
+  { name: 'domain', label: 'Do you want your own domain, like yourbrand.com?', options: yesNo },
+  { name: 'custom', label: 'Do you need custom sections, like a lookbook or bundles?', options: yesNo },
+];
+---
+
+<form
+  data-finder
+  data-reasons={JSON.stringify(pricingSection.reasons)}
+  class="js-only on-light rounded-card bg-white p-6 shadow-soft md:p-8"
+>
+  <h3 class="text-2xl font-bold text-green">{pricingSection.finderTitle}</h3>
+  <div class="mt-5 grid gap-6 lg:grid-cols-3">
+    {
+      questions.map(({ name, label, options }) => (
+        <fieldset class="flex min-w-0 flex-col">
+          <legend class="mb-2.5 font-medium text-balance">{label}</legend>
+          <div class="mt-auto flex rounded-full bg-mint p-1">
+            {options.map((option) => (
+              <label class="relative flex-1">
+                <input type="radio" name={name} value={option.value} required class="peer absolute inset-0 size-full opacity-0" />
+                <span class="grid min-h-11 place-items-center rounded-full px-2 text-center font-semibold whitespace-nowrap transition-colors peer-not-checked:peer-hover:bg-green/10 peer-checked:bg-green peer-checked:text-cream peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green">
+                  {option.label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+  </div>
+  <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <button class="min-h-12 rounded-full bg-green px-6 font-semibold text-cream transition hover:bg-green/90">
+      Show my package
+    </button>
+    <p role="status" data-finder-result class="font-medium"></p>
+  </div>
+</form>
+
+<script>
+  import type { PackageId } from '../../data/packages';
+
+  const form = document.querySelector<HTMLFormElement>('[data-finder]')!;
+  const result = form.querySelector('[data-finder-result]')!;
+  const reasons = JSON.parse(form.dataset.reasons!) as Record<string, string>;
+
+  function suggest(products: string, domain: boolean, custom: boolean): [PackageId, string] {
+    if (custom) return ['premium', reasons.customSections];
+    if (products === 'large') return ['premium', reasons.manyProducts];
+    if (domain) return ['business', reasons.domain];
+    if (products === 'medium') return ['business', reasons.mediumCatalogue];
+    return ['starter', reasons.small];
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    const [id, reason] = suggest(
+      String(answers.get('products')),
+      answers.get('domain') === 'yes',
+      answers.get('custom') === 'yes',
+    );
+
+    for (const card of document.querySelectorAll<HTMLElement>('[data-package-card]')) {
+      const chosen = card.id === `package-${id}`;
+      card.toggleAttribute('data-suggested', chosen);
+      const note = card.querySelector<HTMLElement>('[data-suggestion]')!;
+      note.hidden = !chosen;
+      note.textContent = chosen ? `Our pick for you. ${reason}` : '';
+      if (chosen) {
+        const name = card.querySelector('h3')!.textContent;
+        result.textContent = `${name} fits you best. ${reason}`;
+        card.focus({ preventScroll: true });
+        card.scrollIntoView({ block: 'start' });
+      }
+    }
+
+    // Start the calculator with the same package.
+    document.querySelector<HTMLInputElement>(`[data-calculator] input[value="${id}"]`)?.click();
+  });
+</script>

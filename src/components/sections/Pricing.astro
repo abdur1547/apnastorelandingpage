@@ -1,0 +1,38 @@
+---
+import { pricingSection } from '../../data/content';
+import { packages } from '../../data/packages';
+import CompareTable from '../pricing/CompareTable.astro';
+import CostCalculator from '../pricing/CostCalculator.astro';
+import PackageCard from '../pricing/PackageCard.astro';
+import PackageFinder from '../pricing/PackageFinder.astro';
+import DefLink from '../ui/DefLink.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section id="pricing" class="bg-mint py-16 md:py-24">
+  <div class="container-page">
+    <SectionHeading heading={pricingSection.heading} />
+
+    <div class="mt-8 grid gap-6 md:mt-12 lg:grid-cols-3">
+      {
+        packages.map((pkg) => (
+          <div class={pkg.popular ? 'mt-16 grid lg:mt-14' : 'grid lg:mt-18 lg:mb-4'}>
+            <PackageCard pkg={pkg} />
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 md:mt-12">
+      <PackageFinder />
+      <CompareTable />
+      <CostCalculator />
+    </div>
+
+    <p class="mt-8 max-w-3xl text-sm leading-relaxed">
+      {pricingSection.smallPrint}{' '}
+      See exactly what we mean by delivery<DefLink term="Delivery" />, revision rounds<DefLink term="Revision round" />{' '}
+      and free support<DefLink term="Free support" />.
+    </p>
+  </div>
+</section>
