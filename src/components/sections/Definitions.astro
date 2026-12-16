@@ -1,0 +1,23 @@
+---
+import { definitionsSection } from '../../data/content';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section id="definitions" class="bg-mint py-16 md:py-20">
+  <div class="container-page">
+    <SectionHeading heading={definitionsSection.heading} />
+    <dl class="mt-8 grid gap-4 md:grid-cols-2 md:gap-5">
+      {
+        definitionsSection.items.map(({ term, text, not }) => (
+          <div class="rounded-card bg-white p-5 text-[0.9375rem] leading-relaxed md:p-6">
+            <dt class="font-display text-lg font-bold text-green">{term}</dt>
+            <dd class="mt-1.5">
+              {text}
+              {not && <p class="mt-2.5 border-t border-mint pt-2.5 text-ink/80">{not}</p>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+---
+import { Icon } from 'astro-icon/components';
+import { problem } from '../../data/content';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="container-page pt-16 md:pt-24">
+  <SectionHeading heading={problem.heading} />
+  <ul class="mt-8 grid gap-8 md:mt-12 md:gap-4">
+    {
+      problem.rows.map(({ pain, fix }) => (
+        <li class="grid items-center gap-2 md:grid-cols-[1fr_auto_1.15fr] md:gap-6">
+          {/* Their problem as a received chat message */}
+          <p class="mr-8 w-fit rounded-card rounded-bl-none bg-ink/8 px-5 py-3.5 text-ink/75 md:mr-0 md:w-full">
+            {pain}
+          </p>
+          <Icon name="lucide:arrow-right" class="hidden size-6 text-green md:block" />
+          <p class="ml-8 flex items-center gap-3 rounded-card rounded-tr-none bg-white px-5 py-4 text-lg leading-snug font-semibold shadow-soft md:ml-0">
+            <span class="grid size-7 shrink-0 place-items-center rounded-full bg-green text-cream">
+              <Icon name="lucide:check" class="size-4" />
+            </span>
+            {fix}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

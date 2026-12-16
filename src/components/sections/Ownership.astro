@@ -1,0 +1,22 @@
+---
+import { Icon } from 'astro-icon/components';
+import { ownership } from '../../data/content';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="on-green bg-green py-16 text-cream md:py-24">
+  <div class="container-page">
+    <SectionHeading heading={ownership.heading} class="text-cream" />
+    <ul class="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 md:mt-12 lg:grid-cols-4">
+      {
+        ownership.items.map(({ icon, title }) => (
+          <li class="border-t-2 border-saffron pt-5">
+            <Icon name={`lucide:${icon}`} class="size-8 text-saffron" />
+            <h3 class="mt-4 text-lg leading-snug font-bold md:text-xl">{title}</h3>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-10 text-lg font-medium md:text-xl">{ownership.note}</p>
+  </div>
+</section>

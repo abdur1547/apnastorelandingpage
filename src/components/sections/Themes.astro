@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { themesSection } from '../../data/content';
+import { themeCategories, themes } from '../../data/themes';
+import { themeImage } from '../../lib/themeImage';
+import { waLink } from '../../lib/whatsapp';
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section id="themes" class="on-green bg-green py-16 text-cream md:py-24">
+  <div class="container-page">
+    <SectionHeading heading={themesSection.heading} class="text-cream" />
+
+    <div role="group" aria-label="Filter designs by what you sell" class="js-only mt-7 flex flex-wrap gap-2" data-filters>
+      {
+        ['All', ...themeCategories].map((category) => (
+          <button
+            type="button"
+            aria-pressed={category === 'All' ? 'true' : 'false'}
+            data-category={category}
+            class="min-h-11 rounded-full border border-cream/45 px-4.5 font-medium transition hover:bg-cream/10 aria-pressed:border-cream aria-pressed:bg-cream aria-pressed:text-green"
+          >
+            {category}
+          </button>
+        ))
+      }
+    </div>
+    <p class="sr-only" role="status" data-filter-status></p>
+
+    <ul class="on-light mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      {
+        themes.map((theme) => (
+          <li data-theme-category={theme.category} class="flex flex-col overflow-hidden rounded-card bg-white text-ink">
+            <Image
+              src={themeImage(theme.id)}
+              alt={`Home page of the ${theme.name} design on a phone`}
+              widths={[360, 540, 720]}
+              sizes="(min-width: 1024px) 352px, (min-width: 640px) 46vw, 90vw"
+              class="aspect-4/5 w-full object-cover object-top"
+            />
+            <div class="flex grow flex-col p-5">
+              <h3 class="text-2xl font-bold text-green">{theme.name}</h3>
+              <p class="text-ink/75">{theme.niche}</p>
+              <ul class="mt-4 mb-6 grid gap-1.5">
+                {theme.features.map((feature) => (
+                  <li class="flex gap-2.5">
+                    <Icon name="lucide:check" class="mt-0.5 size-5 shrink-0 text-green" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                href={theme.demoUrl}
+                variant="green"
+                class="mt-auto"
+                target="_blank"
+                rel="noopener"
+                aria-label={`View live demo of ${theme.name} (opens in a new tab)`}
+              >
+                View live demo
+                <Icon name="lucide:arrow-up-right" class="size-5" />
+              </Button>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="mt-8 text-lg">
+      <a href={waLink()} target="_blank" rel="noopener" class="underline decoration-saffron decoration-2 underline-offset-4">
+        {themesSection.note}
+      </a>
+    </p>
+  </div>
+</section>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filters] button');
+  const cards = document.querySelectorAll<HTMLElement>('[data-theme-category]');
+  const status = document.querySelector('[data-filter-status]')!;
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const { category } = button.dataset;
+      let shown = 0;
+      for (const card of cards) {
+        card.hidden = category !== 'All' && card.dataset.themeCategory !== category;
+        if (!card.hidden) shown++;
+      }
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      status.textContent = `${shown} ${shown === 1 ? 'design' : 'designs'} shown`;
+    });
+  }
+</script>

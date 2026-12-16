@@ -1,0 +1,30 @@
+---
+import { Icon } from 'astro-icon/components';
+import { faqSection } from '../../data/content';
+import { faq } from '../../data/faq';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section id="faq" class="container-page grid gap-8 py-16 md:py-24 lg:grid-cols-[1fr_1.7fr] lg:gap-14">
+  <SectionHeading heading={faqSection.heading} />
+  <div class="divide-y divide-green/20 border-y border-green/20">
+    {
+      faq.map(({ question, answer, link }) => (
+        <details class="group">
+          <summary class="flex items-center justify-between gap-4 rounded-lg py-4.5">
+            <h3 class="font-sans text-lg leading-snug font-semibold">{question}</h3>
+            <Icon name="lucide:plus" class="size-6 shrink-0 text-green transition-transform group-open:rotate-45" />
+          </summary>
+          <div class="pr-10 pb-6 leading-relaxed">
+            <p>{answer}</p>
+            {link && (
+              <a href={link.href} class="mt-2 inline-block py-1 font-semibold text-green underline underline-offset-4">
+                {link.label}
+              </a>
+            )}
+          </div>
+        </details>
+      ))
+    }
+  </div>
+</section>

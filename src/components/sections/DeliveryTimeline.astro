@@ -1,0 +1,77 @@
+---
+import { deliverySection } from '../../data/content';
+import { deliveryDays, packages } from '../../data/packages';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const phases = [
+  { key: 'build', label: 'Build', color: 'bg-green text-cream' },
+  { key: 'review', label: 'Review', color: 'bg-saffron text-ink' },
+  { key: 'handover', label: 'Handover', color: 'bg-ink text-cream' },
+] as const;
+const longest = Math.max(...packages.map(deliveryDays));
+---
+
+<section class="container-page py-16 md:py-24">
+  <SectionHeading heading={deliverySection.heading} />
+
+  <ul aria-hidden="true" class="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-medium">
+    {
+      phases.map(({ label, color }) => (
+        <li class="flex items-center gap-2">
+          <span class:list={['size-4 rounded', color]} />
+          {label}
+        </li>
+      ))
+    }
+  </ul>
+
+  <ul data-bars class="mt-8 grid gap-7">
+    {
+      packages.map((pkg, index) => (
+        <li class="grid gap-2 md:grid-cols-[11rem_1fr] md:items-center">
+          <p class="flex items-baseline justify-between gap-3 md:block">
+            <span class="font-display text-xl font-bold text-green">{pkg.name}</span>
+            <span class="font-medium md:block">{deliveryDays(pkg)} working days</span>
+          </p>
+          <div
+            class="bar flex h-13 gap-0.5 overflow-hidden rounded-card"
+            style={`width:${(deliveryDays(pkg) / longest) * 100}%;--delay:${index * 180}ms`}
+          >
+            {phases.map(({ key, label, color }) => (
+              <span class:list={['grid min-w-0 basis-0 place-items-center font-semibold', color]} style={`flex-grow:${pkg.timeline[key]}`}>
+                <span class="sr-only">{label}: {pkg.timeline[key]} {pkg.timeline[key] === 1 ? 'day' : 'days'}. </span>
+                <span aria-hidden="true">{pkg.timeline[key]}</span>
+              </span>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="mt-8 max-w-3xl leading-relaxed">{deliverySection.note}</p>
+</section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .bar {
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.9s cubic-bezier(0.3, 0.8, 0.3, 1) var(--delay);
+    }
+    :global(html.js [data-bars][data-seen]) .bar {
+      clip-path: inset(0);
+    }
+  }
+</style>
+
+<script>
+  const bars = document.querySelector('[data-bars]')!;
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      bars.setAttribute('data-seen', '');
+      observer.disconnect();
+    },
+    { threshold: 0.4 },
+  );
+  observer.observe(bars);
+</script>

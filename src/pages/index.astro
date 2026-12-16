@@ -1,11 +1,32 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Contact from '../components/sections/Contact.astro';
+import Definitions from '../components/sections/Definitions.astro';
+import DeliveryTimeline from '../components/sections/DeliveryTimeline.astro';
+import Faq from '../components/sections/Faq.astro';
+import Features from '../components/sections/Features.astro';
+import Hero from '../components/sections/Hero.astro';
+import ManageDemo from '../components/sections/ManageDemo.astro';
+import Ownership from '../components/sections/Ownership.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import ProblemFix from '../components/sections/ProblemFix.astro';
+import Process from '../components/sections/Process.astro';
+import Support from '../components/sections/Support.astro';
+import Themes from '../components/sections/Themes.astro';
+import Base from '../layouts/Base.astro';
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<Base>
+  <Hero />
+  <ProblemFix />
+  <Features />
+  <ManageDemo />
+  <Themes />
+  <Process />
+  <Pricing />
+  <DeliveryTimeline />
+  <Support />
+  <Definitions />
+  <Ownership />
+  <Faq />
+  <Contact />
+</Base>

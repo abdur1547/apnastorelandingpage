@@ -1,0 +1,24 @@
+---
+import { Icon } from 'astro-icon/components';
+import { features } from '../../data/content';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="container-page py-16 md:py-24">
+  <SectionHeading heading={features.heading} />
+  <ul class="mt-8 grid gap-3 sm:grid-cols-2 md:mt-12 md:gap-5 lg:grid-cols-3">
+    {
+      features.items.map(({ icon, title, text }) => (
+        <li class="flex gap-4 rounded-card bg-mint p-5 md:flex-col md:gap-6 md:p-7">
+          <span class="grid size-12 shrink-0 place-items-center rounded-full bg-green text-cream">
+            <Icon name={`lucide:${icon}`} class="size-6" />
+          </span>
+          <div>
+            <h3 class="text-lg leading-snug font-bold text-green md:text-xl">{title}</h3>
+            <p class="mt-1">{text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>

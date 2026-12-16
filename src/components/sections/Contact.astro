@@ -1,0 +1,124 @@
+---
+import { Icon } from 'astro-icon/components';
+import { contactSection } from '../../data/content';
+import { site } from '../../data/site';
+import { themeCategories } from '../../data/themes';
+import { waLink } from '../../lib/whatsapp';
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const contacts = [
+  { icon: 'whatsapp', label: 'WhatsApp', href: waLink() },
+  { icon: 'lucide:mail', label: site.email, href: `mailto:${site.email}` },
+  { icon: 'instagram', label: `@${site.instagram}`, href: `https://www.instagram.com/${site.instagram}/` },
+  { icon: 'lucide:clock', label: site.hours },
+];
+const field = 'mt-1.5 block min-h-12 w-full rounded-xl border border-ink/55 bg-white px-4 text-base';
+---
+
+<section id="contact" class="bg-mint py-16 md:py-24">
+  <div class="container-page grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+    <div>
+      <SectionHeading heading={contactSection.heading} />
+      <Button href={waLink()} variant="whatsapp" size="lg" class="mt-8 w-full sm:w-auto md:min-h-16 md:text-xl">
+        <Icon name="whatsapp" class="size-6" />
+        {contactSection.button}
+      </Button>
+      <ul class="mt-8 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+        {
+          contacts.map(({ icon, label, href }) => (
+            <li>
+              {href ? (
+                <a
+                  href={href}
+                  class="inline-flex min-h-11 items-center gap-3 font-medium break-all underline-offset-4 hover:underline"
+                  {...(href.startsWith('http') && { target: '_blank', rel: 'noopener' })}
+                >
+                  <Icon name={icon} class="size-5 shrink-0 text-green" />
+                  {label}
+                </a>
+              ) : (
+                <p class="flex min-h-11 items-center gap-3 font-medium">
+                  <Icon name={icon} class="size-5 shrink-0 text-green" />
+                  {label}
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    {/* Without JavaScript the form still opens WhatsApp, with the default message.
+        The visible fields have no "name", so only "text" is sent. */}
+    <form
+      data-contact-form
+      action={`https://wa.me/${site.whatsappNumber}`}
+      method="get"
+      target="_blank"
+      class="rounded-card bg-white p-6 shadow-soft md:p-8"
+    >
+      <h3 class="text-2xl font-bold text-green">{contactSection.formTitle}</h3>
+      <input type="hidden" name="text" value={site.defaultMessage} />
+      <label class="mt-5 block font-medium">
+        Shop name
+        <input data-field="shop" type="text" required maxlength="80" autocomplete="organization" class={field} />
+      </label>
+      <label class="mt-4 block font-medium">
+        Instagram handle
+        <input
+          data-field="instagram"
+          type="text"
+          required
+          maxlength="80"
+          placeholder="@yourshop"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          class:list={[field, 'placeholder:text-ink/65']}
+        />
+      </label>
+      <label class="mt-4 block font-medium">
+        What do you sell?
+        <select data-field="category" required class={field}>
+          <option value="">Choose one</option>
+          {themeCategories.map((category) => <option>{category}</option>)}
+        </select>
+      </label>
+      <button
+        class="mt-6 flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-saffron px-5 font-semibold transition hover:bg-saffron/90"
+      >
+        {contactSection.formButton}
+        <Icon name="lucide:arrow-right" class="size-5" />
+      </button>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { waLink } from '../../lib/whatsapp';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]')!;
+  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-field]')];
+
+  // Spaces alone don't count as an answer.
+  for (const input of fields) {
+    input.addEventListener('input', () => {
+      input.setCustomValidity(input.value && !input.value.trim() ? 'Please fill in this field.' : '');
+    });
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const { shop, instagram, category } = Object.fromEntries(
+      fields.map((input) => [input.dataset.field, input.value.trim()]),
+    );
+    const message = [
+      'Assalam o Alaikum, mujhe ApnaStore website ka free demo chahiye.',
+      `Shop: ${shop}`,
+      `Instagram: @${instagram.replace(/^@/, '')}`,
+      `I sell: ${category}`,
+    ].join('\n');
+    window.open(waLink(message), '_blank', 'noopener');
+  });
+</script>

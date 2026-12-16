@@ -1,0 +1,45 @@
+---
+import { Icon } from 'astro-icon/components';
+import { processSection } from '../../data/content';
+import { processGuarantee, processSteps } from '../../data/process';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section id="process" class="container-page py-16 md:py-24">
+  <SectionHeading heading={processSection.heading} />
+  <ol class="mt-10 grid md:mt-14 lg:grid-cols-6">
+    {
+      processSteps.map(({ title, text, badge }, index) => (
+        <li class="group relative pb-8 pl-16 last:pb-0 lg:pr-5 lg:pb-0 lg:pl-0">
+          <span
+            aria-hidden="true"
+            class="absolute top-0 bottom-0 left-[1.3125rem] w-0.5 bg-green/25 group-last:hidden lg:top-[1.3125rem] lg:right-0 lg:bottom-auto lg:left-0 lg:h-0.5 lg:w-auto"
+          />
+          <span
+            aria-hidden="true"
+            class="absolute top-0 left-0 grid size-11 place-items-center rounded-full bg-green font-display font-bold text-cream group-last:bg-saffron group-last:text-ink lg:relative"
+          >
+            {index + 1}
+          </span>
+          <div class="pt-2 lg:pt-5">
+            <h3 class="text-xl leading-tight font-bold text-green">{title}</h3>
+            <p class="mt-1.5">{text}</p>
+            {badge && (
+              <p class="mt-3 w-fit rounded-full bg-saffron px-3 py-1 text-sm font-semibold">
+                {badge}
+              </p>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="mt-12 flex flex-col gap-4 rounded-card bg-mint p-6 sm:flex-row sm:gap-6 md:p-8">
+    <Icon name="lucide:shield-check" class="size-10 shrink-0 text-green" />
+    <p class="max-w-3xl text-lg leading-relaxed">
+      <strong class="font-display font-bold text-green">{processGuarantee.title}</strong>{' '}
+      {processGuarantee.text}
+    </p>
+  </div>
+</section>
