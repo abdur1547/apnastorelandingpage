@@ -3,6 +3,11 @@ import { faq } from '../data/faq';
 import { currentPrice, packages } from '../data/packages';
 import { site } from '../data/site';
 
+interface Props {
+  title?: string;
+  noindex?: boolean;
+}
+const { title = site.seoTitle, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const image = new URL('/og.png', site.url).href;
 const imageAlt = 'ApnaStore. Apni dukaan, apni website. Online stores with Cash on Delivery.';
@@ -46,14 +51,15 @@ const jsonLd = {
 };
 ---
 
-<title>{site.seoTitle}</title>
+<title>{title}</title>
+{noindex && <meta name="robots" content="noindex" />}
 <meta name="description" content={site.seoDescription} />
 <link rel="canonical" href={canonical} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={site.name} />
-<meta property="og:title" content={site.seoTitle} />
+<meta property="og:title" content={title} />
 <meta property="og:description" content={site.seoDescription} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={image} />
@@ -61,7 +67,7 @@ const jsonLd = {
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content={imageAlt} />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={site.seoTitle} />
+<meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={site.seoDescription} />
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={imageAlt} />
@@ -72,4 +78,4 @@ const jsonLd = {
 <link rel="manifest" href="/site.webmanifest" />
 <meta name="theme-color" content="#0E5E4E" />
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />
+{!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />}

@@ -18,7 +18,7 @@ yarn check:types   # finds type errors
 
 - [ ] `src/data/site.ts`: your real `whatsappNumber` (digits only, like `923001234567`) and `email`. No WhatsApp button works until this is done.
 - [ ] `src/data/site.ts`: check `url`. It is used for Google and for link previews.
-- [ ] `src/data/themes.ts`: the real `demoUrl` of every design.
+- [ ] Copy the six demo stores into `public/demos/<id>/`. See [docs/DEMOS.md](docs/DEMOS.md).
 - [ ] Put real product photos in the demo stores, then run `yarn screenshots`. The current pictures show random placeholder photos.
 
 ## Where to edit
@@ -30,7 +30,7 @@ yarn check:types   # finds type errors
 | Mentions of orders being saved in the Google Sheet | `ordersInSheet` in `src/data/site.ts`. `false` hides them all, `true` brings them back |
 | Package prices, features, delivery days, comparison table | `src/data/packages.ts` |
 | Add-on and Care Plan prices, domain cost | `src/data/addons.ts` |
-| Designs and demo links | `src/data/themes.ts` |
+| Designs and demo addresses | `src/data/themes.ts` |
 | Questions and answers | `src/data/faq.ts` |
 | The 6 steps and the guarantee | `src/data/process.ts` |
 | Every other heading and text | `src/data/content.ts` |

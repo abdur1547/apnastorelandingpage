@@ -1,0 +1,1 @@
+import{i as a}from"./collectionPage.B3M-rGfQ.js";import{y as c}from"./format.BG8POVY9.js";const e=document.querySelector("[data-collection-page]"),t=[...e.querySelectorAll("[data-cols-option]")];t.forEach(o=>o.addEventListener("click",()=>{e.dataset.cols=o.dataset.colsOption,c(t,o)}));a();

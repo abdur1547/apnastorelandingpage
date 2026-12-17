@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import { themesSection } from '../../data/content';
 import { themeCategories, themes } from '../../data/themes';
+import { demoPage } from '../../lib/demos';
 import { themeImage } from '../../lib/themeImage';
 import { waLink } from '../../lib/whatsapp';
 import Button from '../ui/Button.astro';
@@ -52,7 +53,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
                 ))}
               </ul>
               <Button
-                href={theme.demoUrl}
+                href={demoPage(theme)}
                 variant="green"
                 class="mt-auto"
                 target="_blank"

@@ -1,0 +1,1 @@
+import{i as t}from"./collectionPage.BByn_IAm.js";t();document.querySelectorAll("[data-category-chip]").forEach(e=>e.addEventListener("click",()=>{const a=new URLSearchParams(window.location.search);a.delete("c"),e.dataset.categoryChip&&a.set("c",e.dataset.categoryChip),e.search=a.toString()}));

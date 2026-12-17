@@ -1,42 +1,42 @@
 # Demo stores
 
-Every design has a live demo: a separate Astro site, built on its own. The landing page only links to it, through `demoUrl` in `src/data/themes.ts`. There are two ways to host a demo, and you can mix them.
+The "View live demo" button opens `/demo/<id>/`: a page with the ApnaStore bar on top ("Back to designs", "Get this store") and the demo store below it. These pages are made from the list in `src/data/themes.ts`. A design without a demo shows "This demo is coming soon".
 
-## Option 1 (recommended): one Cloudflare Pages project per demo
+## Add or update a demo
 
-1. Deploy the demo as its own Cloudflare Pages project, for example `apnastore-noor`.
-2. Optional: add a custom domain such as `noor.demo.getapnastore.com`.
-3. Put the address in `themes.ts`:
+1. Build the store in the store project as usual. No `base` setting is needed.
+2. Empty `public/demos/<id>/` (keep `.gitkeep`), then copy **the contents** of the store's `dist/` into it. The main page must end up at `public/demos/noor/index.html`, not `public/demos/noor/dist/index.html`.
+3. Run `yarn build` and `yarn preview`, then open `http://localhost:4321/demo/noor/`. The build prints the demos it found: `Demo stores: noor`. With `yarn dev`, reload the page after copying.
 
-   ```ts
-   demoUrl: 'https://noor.demo.getapnastore.com',
-   ```
+| Design | Folder | Page |
+| --- | --- | --- |
+| Noor | `public/demos/noor/` | `/demo/noor/` |
+| Zewar | `public/demos/zewar/` | `/demo/zewar/` |
+| Glow | `public/demos/glow/` | `/demo/glow/` |
+| Drop | `public/demos/drop/` | `/demo/drop/` |
+| Bazaar | `public/demos/bazaar/` | `/demo/bazaar/` |
+| Haath | `public/demos/haath/` | `/demo/haath/` |
 
-A demo can be updated without touching the landing page.
+A store expects to be at the root of a domain (`/cart/`, `/_astro/...`). `integrations/demos.mjs` changes those addresses to `/demos/<id>/...` by itself, in the built site and in `yarn dev`. The files you copied are not changed.
 
-`*.pages.dev` names are shared by everyone on Cloudflare. `glow-demo.pages.dev`, for example, is already in use. Copy the address that Cloudflare gives you; don't guess it.
+## Before you build a demo
 
-## Option 2: inside this project
+Everything in the build becomes public, in the Git repository and on the website.
 
-The demo is served by the landing page itself, at `/demos/<id>/`.
+- **Never build a demo with `PUBLIC_GMAIL_CLIENT_SECRET` or `PUBLIC_GMAIL_REFRESH_TOKEN` set.** Anyone could read them and send email from that account.
+- `PUBLIC_PRODUCTS_CSV_URL` is required. Use a published Google Sheet, or put `products.csv` next to the demo's `index.html` and build with `PUBLIC_PRODUCTS_CSV_URL=/products.csv`.
+- Use product photos that you may publish, not the ones from `yarn dev:images`.
+- Visitors can fill in the checkout. Use a test address for the orders.
 
-1. In the **demo's** `astro.config.mjs`, set the base path, then build it:
+## A demo on its own domain
 
-   ```js
-   export default defineConfig({
-     base: '/demos/noor/',
-   });
-   ```
+A demo can also be its own Cloudflare Pages project. Put the full address in `themes.ts`, and the same page shows it:
 
-   Without this, the demo looks for its CSS, JS and images at the wrong address and breaks. Links that are written by hand in the demo (`href="/cart/"`) need the base path too.
-2. Copy the contents of the demo's `dist/` into `public/demos/noor/` here.
-3. Put the path in `themes.ts`, with the slash at the end:
+```ts
+demoUrl: 'https://noor.demo.getapnastore.com',
+```
 
-   ```ts
-   demoUrl: '/demos/noor/',
-   ```
-
-Repeat the build and copy whenever the demo changes.
+Copy the address that Cloudflare gives you; don't guess a `*.pages.dev` name. Those are shared by everyone, and `glow-demo.pages.dev`, for example, is already in use.
 
 ## Screenshots on the cards
 
@@ -50,4 +50,4 @@ The script opens each demo at phone size (390 x 844) and saves `src/assets/theme
 
 It uses the Google Chrome on your computer. Without Chrome, run `yarn playwright install chromium` once.
 
-For option 2, start the landing page with `yarn build && yarn preview` and pass the local address: `yarn screenshots noor=http://localhost:4321/demos/noor/`.
+The demos in `public/demos/` are opened at `http://localhost:4321`, so run `yarn build` and `yarn preview` first.

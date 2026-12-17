@@ -89,6 +89,13 @@ export const themesSection = {
   note: "Not sure? We'll suggest one in your free demo.",
 };
 
+/** The /demo/<id>/ pages */
+export const demoSection = {
+  back: 'Back to designs',
+  order: 'Get this store',
+  missing: 'This demo is coming soon. Message us on WhatsApp and we will show you this design with your own products.',
+};
+
 export const processSection = {
   heading: { text: 'From DM to live store in 6 steps.' } satisfies Heading,
 };

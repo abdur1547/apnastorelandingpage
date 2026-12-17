@@ -1,0 +1,54 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import BagMark from '../../components/ui/BagMark.astro';
+import Button from '../../components/ui/Button.astro';
+import { demoSection } from '../../data/content';
+import { themes, type StoreTheme } from '../../data/themes';
+import Base from '../../layouts/Base.astro';
+import { demoReady } from '../../lib/demos';
+import { themeImage } from '../../lib/themeImage';
+import { waLink } from '../../lib/whatsapp';
+
+export const getStaticPaths = (() =>
+  themes.map((theme) => ({ params: { id: theme.id }, props: { theme } }))) satisfies GetStaticPaths;
+
+interface Props {
+  theme: StoreTheme;
+}
+const { theme } = Astro.props;
+const ready = demoReady(theme);
+const order = waLink(`Assalam o Alaikum, mujhe ${theme.name} design wala store chahiye`);
+---
+
+<Base title={`${theme.name} demo | ApnaStore`} demo>
+  <div class="flex h-dvh flex-col">
+    <header class="on-green flex items-center gap-3 bg-green px-3 py-2 text-cream md:px-5">
+      <a href="/#themes" class="flex min-h-11 items-center gap-2 rounded-full pr-2 font-medium">
+        <Icon name="lucide:arrow-left" class="size-5" />
+        <BagMark class="h-8 w-auto" />
+        <span class="sr-only md:not-sr-only">{demoSection.back}</span>
+      </a>
+      <h1 class="min-w-0 grow truncate text-base font-bold md:text-center md:text-lg">
+        {theme.name}<span class="hidden font-sans font-normal sm:inline">: {theme.niche}</span>
+      </h1>
+      <Button href={order}>{demoSection.order}</Button>
+    </header>
+    {
+      ready ? (
+        <iframe src={theme.demoUrl} title={`${theme.name} demo store`} class="w-full grow border-0 bg-white" />
+      ) : (
+        <div class="grid grow content-center justify-items-center gap-6 px-5 py-10 text-center">
+          <Image
+            src={themeImage(theme.id)}
+            alt={`Home page of the ${theme.name} design on a phone`}
+            width={240}
+            class="rounded-card shadow-lift"
+          />
+          <p class="max-w-md text-lg">{demoSection.missing}</p>
+        </div>
+      )
+    }
+  </div>
+</Base>

@@ -11,6 +11,13 @@ import Header from '../components/Header.astro';
 import OfferBar from '../components/OfferBar.astro';
 import Seo from '../components/Seo.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+
+interface Props {
+  title?: string;
+  /** Demo pages: no header or footer, and not in Google */
+  demo?: boolean;
+}
+const { title, demo = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -21,7 +28,7 @@ import WhatsAppFloat from '../components/WhatsAppFloat.astro';
     <script is:inline>document.documentElement.classList.add('js')</script>
     <link rel="preload" href={poppinsFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
-    <Seo />
+    <Seo title={title} noindex={demo} />
   </head>
   <body>
     <a
@@ -30,12 +37,12 @@ import WhatsAppFloat from '../components/WhatsAppFloat.astro';
     >
       Skip to content
     </a>
-    <OfferBar />
-    <Header />
+    {!demo && <OfferBar />}
+    {!demo && <Header />}
     <main id="main" tabindex="-1" class="outline-none">
       <slot />
     </main>
-    <Footer />
-    <WhatsAppFloat />
+    {!demo && <Footer />}
+    {!demo && <WhatsAppFloat />}
   </body>
 </html>

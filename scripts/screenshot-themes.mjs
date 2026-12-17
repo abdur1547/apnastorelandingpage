@@ -5,6 +5,9 @@
  *   yarn screenshots noor glow                   only these themes
  *   yarn screenshots noor=http://localhost:4321  this URL instead of demoUrl
  *
+ * Demos in public/demos/ are opened at http://localhost:4321, so run
+ * "yarn build" and "yarn preview" first.
+ *
  * Uses installed Google Chrome, or Playwright's own (yarn playwright install chromium).
  */
 import { fileURLToPath } from 'node:url';
@@ -28,7 +31,7 @@ for (const id of overrides.keys()) {
 
 const jobs = themes
   .filter((theme) => overrides.size === 0 || overrides.has(theme.id))
-  .map((theme) => ({ id: theme.id, url: overrides.get(theme.id) ?? theme.demoUrl }));
+  .map((theme) => ({ id: theme.id, url: new URL(overrides.get(theme.id) ?? theme.demoUrl, 'http://localhost:4321').href }));
 
 const browser = await chromium
   .launch({ channel: 'chrome' })
@@ -43,9 +46,6 @@ for (const { id, url } of jobs) {
     reducedMotion: 'reduce',
   });
   try {
-    if (!/^https?:/.test(url)) {
-      throw new Error(`"${url}" is a local path. Run "yarn preview" and pass ${id}=http://localhost:4321${url}`);
-    }
     const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 45_000 });
     if (!response?.ok()) throw new Error(`HTTP ${response?.status()}`);
     await page.addStyleTag({ content: 'astro-dev-toolbar{display:none!important}' });

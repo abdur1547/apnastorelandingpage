@@ -19,13 +19,13 @@ export interface StoreTheme {
   category: ThemeCategory;
   features: [string, string, string];
   /**
-   * Full URL (https://noor.demo.getapnastore.com) or a path served by this
-   * site (/demos/noor/). See docs/DEMOS.md.
+   * Where the demo store itself is: its folder in public/ (/demos/noor/), or a
+   * full URL (https://noor.demo.getapnastore.com). See docs/DEMOS.md.
+   * Visitors see it at /demo/<id>/, with the ApnaStore bar on top.
    */
   demoUrl: string;
 }
 
-// The demo URLs are placeholders until the demo stores are deployed.
 export const themes: StoreTheme[] = [
   {
     id: 'noor',
@@ -33,7 +33,7 @@ export const themes: StoreTheme[] = [
     niche: 'Clothing and fashion',
     category: 'Clothing',
     features: ['Stitched or unstitched choice', 'Size guide', 'Large photos, calm layout'],
-    demoUrl: 'https://noor.demo.getapnastore.com',
+    demoUrl: '/demos/noor/',
   },
   {
     id: 'zewar',
@@ -41,7 +41,7 @@ export const themes: StoreTheme[] = [
     niche: 'Jewelry and accessories',
     category: 'Jewelry',
     features: ['Close-up square photos', 'Shop by occasion', 'Gift wrap with a note'],
-    demoUrl: 'https://zewar.demo.getapnastore.com',
+    demoUrl: '/demos/zewar/',
   },
   {
     id: 'glow',
@@ -49,7 +49,7 @@ export const themes: StoreTheme[] = [
     niche: 'Cosmetics and skincare',
     category: 'Cosmetics',
     features: ['Shade swatches', 'Shop by concern', 'Bundle deals'],
-    demoUrl: 'https://glow.demo.getapnastore.com',
+    demoUrl: '/demos/glow/',
   },
   {
     id: 'drop',
@@ -57,7 +57,7 @@ export const themes: StoreTheme[] = [
     niche: 'Streetwear and shoes',
     category: 'Streetwear',
     features: ['Drop countdown', 'Big size grid', 'Sold-out sizes shown clearly'],
-    demoUrl: 'https://drop.demo.getapnastore.com',
+    demoUrl: '/demos/drop/',
   },
   {
     id: 'bazaar',
@@ -65,7 +65,7 @@ export const themes: StoreTheme[] = [
     niche: 'Deals and mixed catalogue',
     category: 'Mixed',
     features: ['Search on every screen', 'Flash sale timer', 'Price filter'],
-    demoUrl: 'https://bazaar.demo.getapnastore.com',
+    demoUrl: '/demos/bazaar/',
   },
   {
     id: 'haath',
@@ -73,6 +73,6 @@ export const themes: StoreTheme[] = [
     niche: 'Handmade and artisan',
     category: 'Handmade',
     features: ['Made to order', 'Personalisation', 'Your maker story'],
-    demoUrl: 'https://haath.demo.getapnastore.com',
+    demoUrl: '/demos/haath/',
   },
 ];

@@ -1,0 +1,3 @@
+# Keeps the example shops out of Google: they are not real stores.
+/demos/*
+  X-Robots-Tag: noindex
