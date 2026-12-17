@@ -29,5 +29,6 @@
     "playwright": "^1.66.0",
     "typescript": "^6"
   },
-  "private": true
+  "private": true,
+  "packageManager": "yarn@4.19.0"
 }
